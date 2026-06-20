@@ -15,6 +15,16 @@ router = APIRouter(prefix="/students", tags=["Students"])
 @router.post("", response_model=schemas.StudentRead, status_code=status.HTTP_201_CREATED)
 def create_student(student: schemas.StudentCreate, db: Session = Depends(get_db)):
     """Create a new student."""
+    if student.email is not None:
+        existing_student = db.scalar(
+            select(models.Student).where(models.Student.email == student.email)
+        )
+        if existing_student is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A student with this email already exists",
+            )
+
     db_student = models.Student(**student.model_dump())
     db.add(db_student)
     db.commit()
@@ -47,6 +57,19 @@ def update_student(
     student = db.get(models.Student, student_id)
     if student is None:
         raise HTTPException(status_code=404, detail="Student not found")
+
+    if student_data.email is not None:
+        existing_student = db.scalar(
+            select(models.Student).where(
+                models.Student.email == student_data.email,
+                models.Student.id != student_id,
+            )
+        )
+        if existing_student is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A student with this email already exists",
+            )
 
     for field, value in student_data.model_dump().items():
         setattr(student, field, value)

@@ -15,6 +15,15 @@ router = APIRouter(prefix="/courses", tags=["Courses"])
 @router.post("", response_model=schemas.CourseRead, status_code=status.HTTP_201_CREATED)
 def create_course(course: schemas.CourseCreate, db: Session = Depends(get_db)):
     """Create a new course."""
+    existing_course = db.scalar(
+        select(models.Course).where(models.Course.name == course.name)
+    )
+    if existing_course is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A course with this name already exists",
+        )
+
     db_course = models.Course(**course.model_dump())
     db.add(db_course)
     db.commit()
@@ -47,6 +56,18 @@ def update_course(
     course = db.get(models.Course, course_id)
     if course is None:
         raise HTTPException(status_code=404, detail="Course not found")
+
+    existing_course = db.scalar(
+        select(models.Course).where(
+            models.Course.name == course_data.name,
+            models.Course.id != course_id,
+        )
+    )
+    if existing_course is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A course with this name already exists",
+        )
 
     for field, value in course_data.model_dump().items():
         setattr(course, field, value)
