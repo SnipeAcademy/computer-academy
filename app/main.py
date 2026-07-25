@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from app.db import models  # Import models so SQLAlchemy knows about every table.
 from app.db.database import Base, engine
-from app.routers import courses, enrollments, students
+from app.routers import auth, courses, enrollments, students
 
 
 app = FastAPI(
@@ -24,6 +24,7 @@ def create_database_tables() -> None:
 
 
 # Add each resource's endpoints to the application.
+app.include_router(auth.router)
 app.include_router(students.router)
 app.include_router(courses.router)
 app.include_router(enrollments.router)

@@ -7,6 +7,13 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from app.db.models import CourseCategory
 
 
+class Token(BaseModel):
+    """Bearer token returned after a successful login."""
+
+    access_token: str
+    token_type: str = "bearer"
+
+
 class StudentCreate(BaseModel):
     """Data needed to create or fully update a student."""
 

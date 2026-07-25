@@ -7,9 +7,14 @@ from sqlalchemy.orm import Session
 from app import schemas
 from app.db import models
 from app.db.database import get_db
+from app.security import get_current_admin
 
 
-router = APIRouter(prefix="/students", tags=["Students"])
+router = APIRouter(
+    prefix="/students",
+    tags=["Students"],
+    dependencies=[Depends(get_current_admin)],
+)
 
 
 @router.post("", response_model=schemas.StudentRead, status_code=status.HTTP_201_CREATED)
